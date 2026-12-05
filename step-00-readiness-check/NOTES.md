@@ -1,5 +1,7 @@
 # Step 00: Readiness check notes
 
+Done when I have passed all 7 checks and documented them here. 
+
 ## Tool versions (checked 2026-12-05)
 
 | Tool | Version | OK? |
