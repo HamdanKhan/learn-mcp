@@ -5,10 +5,10 @@ import { callTool, rpc } from "./mcp-client";
 const sample = { customer: "Karachi Foods", title: "Wants a price list", body: "Called Ali. Send the price list on Friday.", kind: "call" };
 
 describe("the notes tools", () => {
-  it("lists the four tools with the right annotations", async () => {
+  it("lists the five tools with the right annotations", async () => {
     const { tools } = await rpc("tools/list");
     const byName = Object.fromEntries(tools.map((t: any) => [t.name, t]));
-    expect(Object.keys(byName).sort()).toEqual(["create_note", "delete_note", "get_note", "list_notes"]);
+    expect(Object.keys(byName).sort()).toEqual(["create_note", "delete_note", "get_note", "list_company_members", "list_notes"]);
     expect(byName.list_notes.annotations.readOnlyHint).toBe(true);
     expect(byName.get_note.annotations.readOnlyHint).toBe(true);
     expect(byName.create_note.annotations.destructiveHint).toBe(false);
