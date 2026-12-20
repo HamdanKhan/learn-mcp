@@ -15,7 +15,10 @@ let nextId = 1;
 // and an unexpected shape simply fails the assertion.
 /** Sends one JSON-RPC request to the Worker's /mcp endpoint and returns its result. */
 export async function rpc(method: string, params: Record<string, unknown> = {}, name?: string): Promise<any> {
-  const response = await exports.default.fetch("https://example.com/mcp", {
+  // cf's generated types mark the default export as optional, so check it once.
+  const worker = exports.default;
+  if (!worker) throw new Error("The Worker has no default export.");
+  const response = await worker.fetch("https://example.com/mcp", {
     method: "POST",
     headers: {
       "content-type": "application/json",

@@ -3,6 +3,8 @@ import { createMcpHandler } from "agents/mcp/server";
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { Note, NoteKind, NoteSummary, NotesStore } from "./notes-store";
+import { registerNoteResources } from "./resources";
+import { registerPrompts } from "./prompts";
 
 // IDs are UUIDs. Checking the format in the schema turns a made-up ID into a
 // clear input error before we ever touch KV.
@@ -15,9 +17,14 @@ function toolError(message: string) {
 
 // The factory builds a brand-new MCP server for every request. Nothing from
 // one request survives into the next: the notes themselves live in KV.
+// It offers all three MCP primitives over the same notes:
+// tools (the model picks), resources (the app or user picks) and a prompt (the user picks).
 function createServer(): McpServer {
   const server = new McpServer({ name: "learn-mcp-step-03", version: "0.3.0" });
   const notes = new NotesStore(env.NOTES);
+
+  registerNoteResources(server, notes);
+  registerPrompts(server);
 
   server.registerTool(
     "list_notes",
@@ -102,6 +109,8 @@ function createServer(): McpServer {
     },
     async (input) => {
       const note = await notes.create(input);
+      // The list of note:// resources just grew, so tell any listening client.
+      mcpHandler.notify.resourcesChanged();
       return {
         content: [{ type: "text", text: `Saved the note "${note.title}" about ${note.customer}. Its ID is ${note.id}.` }],
         structuredContent: note,
@@ -127,6 +136,8 @@ function createServer(): McpServer {
       if (!deleted) {
         return toolError(`No note has the ID ${id}, so nothing was deleted. It may already be gone. Call list_notes to check.`);
       }
+      // One note:// resource is gone, so tell any listening client to fetch the list again.
+      mcpHandler.notify.resourcesChanged();
       return { content: [{ type: "text", text: `Deleted the note ${id}.` }], structuredContent: { deletedId: id } };
     },
   );
@@ -136,6 +147,8 @@ function createServer(): McpServer {
 
 // The handler holds no request data, so it is safe to create it once,
 // when the Worker starts. It serves Streamable HTTP at /mcp.
+// Its notify controls publish list-changed notifications to clients holding a
+// subscriptions/listen stream open on this same handler, in this same Worker copy.
 const mcpHandler = createMcpHandler(createServer);
 
 export default {
