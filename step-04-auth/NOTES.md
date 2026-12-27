@@ -51,8 +51,6 @@ Left for later steps (known, accepted for now):
 
 ## Enterprise-Managed Authorization vs SSO
 
-SSO is Better Auth inside our Worker.
-EMA is the client company's identity provider (IdP), such as Okta or Microsoft Entra, run by the company's IT team.
 Authentication is done by the IdP.
 Authorization is done by betterauth and our servers database role checks.
 
@@ -123,4 +121,6 @@ Screenshots: `claude.png` (the note created in Claude), `claude-members.png` (th
 
 ## Reflection
 
+The company comes from the token because the token is verified by our server (Org server). 
+Recording the result makes it difficult because the thoughts has to accumulated and digested before they can be presented.  
 Want to learn OAuth in detail.
