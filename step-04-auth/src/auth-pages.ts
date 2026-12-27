@@ -140,20 +140,42 @@ document.getElementById("form").onsubmit = async (event) => {
 
 /** Asks the signed-in person to allow (or deny) the app's access. */
 export function consentPage(url: URL): Response {
-  // The client_id is shown as text only; textContent below never runs it as HTML.
-  const clientId = url.searchParams.get("client_id") ?? "an app";
+  // Everything below is shown as text only; textContent never runs it as HTML.
+  const clientId = url.searchParams.get("client_id") ?? "";
   const scope = url.searchParams.get("scope") ?? "";
+  // Where the app will receive the sign-in code. Showing its host helps a person
+  // spot an app pretending to be someone else (security review, step 04).
+  let redirectHost = "";
+  try {
+    redirectHost = new URL(url.searchParams.get("redirect_uri") ?? "").host;
+  } catch {
+    redirectHost = "";
+  }
+  // A CIMD client's ID is an HTTPS URL whose host proves who published it.
+  // A client from Dynamic Client Registration chose its own name, so we say so.
+  const verifiedBy = clientId.startsWith("https://") ? new URL(clientId).host : "";
   return page(
     "Allow access",
     `<h1>Allow access to your notes?</h1>
-<p><strong>App:</strong> <code id="client"></code></p>
+<p><strong>App:</strong> <span id="client-name">an app</span></p>
+<p id="verified"></p>
+<p><strong>Sends you back to:</strong> <code id="redirect"></code></p>
 <p><strong>It asks for:</strong> <span id="scopes"></span></p>
 <p>It will be able to read, create and delete your notes in the company you chose, acting as you.</p>
 <button id="allow" type="button">Allow</button>
 <button id="deny" type="button" class="secondary">Deny</button>`,
     `
-document.getElementById("client").textContent = ${jsLiteral(clientId)};
+const verifiedBy = ${jsLiteral(verifiedBy)};
+document.getElementById("verified").textContent = verifiedBy
+  ? "Identified by its published description at " + verifiedBy + "."
+  : "This app registered itself, so its name has not been checked. Only allow it if you started this connection.";
+document.getElementById("redirect").textContent = ${jsLiteral(redirectHost)} || "(unknown)";
 document.getElementById("scopes").textContent = ${jsLiteral(scope)} || "basic access";
+(async () => {
+  const response = await fetch("/api/auth/oauth2/public-client?client_id=" + encodeURIComponent(${jsLiteral(clientId)}));
+  const client = response.ok ? await response.json() : {};
+  document.getElementById("client-name").textContent = client.client_name || ${jsLiteral(clientId)} || "an app";
+})();
 document.getElementById("allow").onclick = () => post("/oauth2/consent", { accept: true });
 document.getElementById("deny").onclick = () => post("/oauth2/consent", { accept: false });`,
   );

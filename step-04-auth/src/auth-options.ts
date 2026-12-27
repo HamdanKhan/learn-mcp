@@ -79,6 +79,11 @@ export function buildAuthOptions(settings: AuthSettings) {
     // no email verification, because the Worker sends no email yet.
     emailAndPassword: { enabled: true, minPasswordLength: 10 },
 
+    // Slow down password guessing: Better Auth limits requests per IP address
+    // (stricter on sign-in and sign-up). Counts are kept in D1, not in memory,
+    // because each Worker copy has its own memory and would count separately.
+    rateLimit: { enabled: true, storage: "database" },
+
     // The JWT plugin's own /token route hands out session JWTs; MCP clients
     // must use the OAuth token endpoint instead, so we switch this one off.
     disabledPaths: ["/token"],

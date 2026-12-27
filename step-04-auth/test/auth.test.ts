@@ -79,6 +79,25 @@ describe("the /mcp endpoint requires sign-in", () => {
   });
 });
 
+describe("the consent page", () => {
+  it("says when an app's name is unchecked (Dynamic Client Registration)", async () => {
+    const page = await (await workerFetch("/consent?client_id=abc123&redirect_uri=https%3A%2F%2Fevil.example%2Fcb")).text();
+    expect(page).toContain("registered itself");
+    expect(page).toContain('"evil.example"');
+  });
+
+  it("names the host that published a CIMD client's description", async () => {
+    const id = encodeURIComponent("https://chatgpt.com/oauth/client.json");
+    const page = await (await workerFetch(`/consent?client_id=${id}`)).text();
+    expect(page).toContain('const verifiedBy = "chatgpt.com"');
+  });
+
+  it("can't be tricked into running a script through the query string", async () => {
+    const page = await (await workerFetch("/consent?client_id=%3C%2Fscript%3E%3Cscript%3Ealert(1)%3C%2Fscript%3E")).text();
+    expect(page).not.toContain("<script>alert(1)");
+  });
+});
+
 describe("companies and roles", () => {
   it("gives a new user a personal company where they are admin", async () => {
     const result = await auth.api.signUpEmail({

@@ -36,6 +36,15 @@ export async function resolveIdentity(claims: JWTPayload, db: D1Database): Promi
   return { userId, orgId, role };
 }
 
+/*
+HTTP request
+  -> requireMcpAuth verifies token
+  -> resolveIdentity reads user/company from claims
+  -> resolveIdentity checks membership and role in D1
+  -> toAuthInfo adds the identity to MCP auth information
+  -> MCP tools handle the request using that identity
+*/
+
 /** Packs the identity into the SDK's AuthInfo, which reaches the server factory. */
 export function toAuthInfo(token: string, claims: JWTPayload, identity: Identity): AuthInfo {
   const scope = typeof claims.scope === "string" ? claims.scope.split(" ").filter(Boolean) : [];

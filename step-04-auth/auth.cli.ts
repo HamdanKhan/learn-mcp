@@ -1,5 +1,5 @@
 // Used ONLY by Better Auth's CLI to generate the D1 schema:
-//   npx auth generate --config auth.cli.ts --adapter kysely --dialect sqlite --output migrations/0001_better_auth.sql
+//   npx auth generate --config auth.cli.ts --adapter kysely --dialect sqlite --output <file>  (then copy only the new tables into the next migrations/NNNN_*.sql)
 // The CLI runs in Node, where Cloudflare bindings don't exist, so this file
 // builds the same options as the Worker (src/auth-options.ts) with stand-ins.
 // The plugins, and so the tables, are exactly the Worker's.
